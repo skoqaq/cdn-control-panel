@@ -1,4 +1,4 @@
-# CDN Control 
+# CDN Control Panel
 
 **Official Website:** [https://cluckcdn.buzz](https://cluckcdn.buzz)<br>
 **Documentation (Traditional Chinese):** [https://cluckcdn.buzz/docs/](https://cluckcdn.buzz/docs/)
@@ -19,8 +19,8 @@
 
 ```bash
 # Clone
-git clone https://github.com/ArsFy/cluckcdn_control.git
-cd cluckcdn_control
+git clone https://github.com/skoqaq/cdn-control-panel.git
+cd cdn-control-panel
 ```
 
 ### 2. Run!
@@ -112,4 +112,4 @@ Manual modification of this configuration file is not recommended, you can chang
 
 ## Special thanks
 
-Suddenly fucking want to write CDN's me
+Built with Go and Gin for lightweight multi-node CDN management.
