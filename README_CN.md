@@ -1,4 +1,4 @@
-# CDN Control 
+# CDN Control Panel
 
 **官方网站:** [https://cluckcdn.buzz](https://cluckcdn.buzz)<br>
 **文档 (繁体中文):** [https://cluckcdn.buzz/docs/](https://cluckcdn.buzz/docs/)
@@ -19,8 +19,8 @@
 
 ```bash
 # Clone
-git clone https://github.com/ArsFy/cluckcdn_control.git
-cd cluckcdn_control
+git clone https://github.com/skoqaq/cdn-control-panel.git
+cd cdn-control-panel
 ```
 
 ### 2. 运行！
