@@ -37,8 +37,11 @@ chmod 775 xxxx
 ```bash
 go build .
 rm -rf *.go
-chmod 775 cluckcdn_control
-./cluckcdn_control
+chmod 775 cdn-control-panel
+# Optional environment overrides
+export CDN_LISTEN_ADDR=":8080"
+export CDN_SESSION_SECRET="replace-with-random-secret"
+./cdn-control-panel
 ```
 
 ### 3. Change setting 
