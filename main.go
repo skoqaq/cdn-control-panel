@@ -2,13 +2,25 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
-	"path"
+	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"
 	"github.com/gin-gonic/gin"
 )
+
+func safeBaseName(name string) (string, bool) {
+	if name == "" || strings.ContainsAny(name, `/\`) {
+		return "", false
+	}
+	clean := filepath.Base(name)
+	if clean == "." || clean == ".." || clean != name {
+		return "", false
+	}
+	return clean, true
+}
 
 // HTTP
 func cors() gin.HandlerFunc {
@@ -47,41 +59,59 @@ func main() {
 	})
 	// Static
 	router.GET("/static/:filename", func(context *gin.Context) {
-		context.Writer.Header().Set("Content-Type", "text/plain;charset=utf-8")
-		filename := context.Param("filename")
-		filetext, err := ioutil.ReadFile("static/" + filename)
-		if err != nil {
-			context.String(404, `{"status":"404"}`)
+		filename, ok := safeBaseName(context.Param("filename"))
+		if !ok {
+			context.Writer.Header().Set("Content-Type", "application/json;charset=utf-8")
+			context.String(403, `{"status":"403"}`)
+			return
 		}
+		filetext, err := os.ReadFile(filepath.Join("static", filename))
+		if err != nil {
+			context.Writer.Header().Set("Content-Type", "application/json;charset=utf-8")
+			context.String(404, `{"status":"404"}`)
+			return
+		}
+		context.Writer.Header().Set("Content-Type", "text/plain;charset=utf-8")
 		context.String(200, string(filetext))
 	})
 	// Script (CSS/JS)
 	router.GET("/script/:filename", func(context *gin.Context) {
-		filename := context.Param("filename")
-		fileExt := path.Ext(filename)
-		var filetext []byte
-		if fileExt == ".js" || fileExt == ".css" {
-			if fileExt == ".js" {
-				context.Writer.Header().Set("Content-Type", "text/javascript;charset=utf-8")
-			} else if fileExt == ".css" {
-				context.Writer.Header().Set("Content-Type", "text/css;charset=utf-8")
-			}
-			var err error
-			filetext, err = ioutil.ReadFile("script/" + filename)
-			if err != nil {
-				context.String(404, `{"status":"404"}`)
-			}
-		} else {
+		filename, ok := safeBaseName(context.Param("filename"))
+		if !ok {
+			context.Writer.Header().Set("Content-Type", "application/json;charset=utf-8")
 			context.String(403, `{"status":"403"}`)
+			return
+		}
+		fileExt := filepath.Ext(filename)
+		if fileExt != ".js" && fileExt != ".css" {
+			context.Writer.Header().Set("Content-Type", "application/json;charset=utf-8")
+			context.String(403, `{"status":"403"}`)
+			return
+		}
+		filetext, err := os.ReadFile(filepath.Join("script", filename))
+		if err != nil {
+			context.Writer.Header().Set("Content-Type", "application/json;charset=utf-8")
+			context.String(404, `{"status":"404"}`)
+			return
+		}
+		if fileExt == ".js" {
+			context.Writer.Header().Set("Content-Type", "text/javascript;charset=utf-8")
+		} else {
+			context.Writer.Header().Set("Content-Type", "text/css;charset=utf-8")
 		}
 		context.String(200, string(filetext))
 	})
 	// Html
 	router.GET("/page/:name", func(c *gin.Context) {
 		session := sessions.Default(c)
-		name := c.Param("name")
+		name, ok := safeBaseName(c.Param("name"))
+		if !ok {
+			c.Writer.Header().Set("Content-Type", "application/json;charset=utf-8")
+			c.String(403, `{"status":"403"}`)
+			return
+		}
 		if session.Get("login") == "ok" || name == "login" {
-			file, err := ioutil.ReadFile("html/" + name + ".html")
+			file, err := os.ReadFile(filepath.Join("html", name+".html"))
 			if err != nil {
 				c.Writer.Header().Set("Content-Type", "application/json;charset=utf-8")
 				c.String(404, `{"status":"404"}`)

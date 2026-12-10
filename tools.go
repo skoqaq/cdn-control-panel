@@ -44,11 +44,23 @@ func Zip(src_dir string, zip_file_name string) {
 			header.Method = zip.Deflate
 		}
 
-		writer, _ := archive.CreateHeader(header)
+		writer, err := archive.CreateHeader(header)
+		if err != nil {
+			return err
+		}
 		if !info.IsDir() {
-			file, _ := os.Open(path)
-			defer file.Close()
-			io.Copy(writer, file)
+			file, err := os.Open(path)
+			if err != nil {
+				return err
+			}
+			_, copyErr := io.Copy(writer, file)
+			closeErr := file.Close()
+			if copyErr != nil {
+				return copyErr
+			}
+			if closeErr != nil {
+				return closeErr
+			}
 		}
 		return nil
 	})
