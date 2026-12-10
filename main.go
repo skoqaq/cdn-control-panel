@@ -1,10 +1,16 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
+	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"syscall"
+	"time"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"
@@ -40,7 +46,12 @@ func main() {
 	router := gin.New()
 	router.Use(cors())
 	router.Use(gin.Recovery())
-	store := cookie.NewStore([]byte("clucknetwork"))
+	sessionSecret := os.Getenv("CDN_SESSION_SECRET")
+	if sessionSecret == "" {
+		fmt.Println("WARNING: CDN_SESSION_SECRET not set, falling back to default development secret")
+		sessionSecret = "clucknetwork"
+	}
+	store := cookie.NewStore([]byte(sessionSecret))
 	router.Use(sessions.Sessions("cluck_token", store))
 
 	// Index
@@ -143,7 +154,32 @@ func main() {
 	router.POST("/api/addWebSite", addWebSite) // 加網站
 	router.POST("/api/delWebSite", delWebSite) // 刪網站
 
-	// Run
-	fmt.Println("CluckCDN Ctrl Starting ...")
-	router.Run(":80")
+	// Run with graceful shutdown
+	listenAddr := os.Getenv("CDN_LISTEN_ADDR")
+	if listenAddr == "" {
+		listenAddr = ":80"
+	}
+	srv := &http.Server{
+		Addr:    listenAddr,
+		Handler: router,
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		fmt.Printf("CluckCDN Ctrl Starting on %s ...\n", listenAddr)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			fmt.Fprintf(os.Stderr, "Server error: %v\n", err)
+			stop()
+		}
+	}()
+
+	<-ctx.Done()
+	fmt.Println("Shutting down gracefully...")
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		fmt.Fprintf(os.Stderr, "Shutdown error: %v\n", err)
+	}
 }
