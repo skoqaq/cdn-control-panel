@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/url"
 	"time"
@@ -48,15 +48,18 @@ func postNodeApi(c *gin.Context) {
 			params = url.Values{"token": {nodeConfig.Token}, "status": {status}}
 		}
 
-		resp, err := http.PostForm("http://"+nodeIp+":8081/api/"+apiName, params)
+		client := http.Client{
+			Timeout: 5 * time.Second,
+		}
+		resp, err := client.PostForm("http://"+nodeIp+":8081/api/"+apiName, params)
 		if err != nil {
 			c.String(200, `{"status": "PostError"}`)
 			fmt.Println("PostError", err)
 			return
 		}
 
-		defer resp.Body.Close()
-		body, _ := ioutil.ReadAll(resp.Body)
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
 
 		c.String(200, string(body))
 	} else {
@@ -85,8 +88,8 @@ func nodeList(c *gin.Context) {
 				fmt.Println(err)
 				continue
 			}
-			defer resp.Body.Close()
-			body, _ := ioutil.ReadAll(resp.Body)
+			body, _ := io.ReadAll(resp.Body)
+			resp.Body.Close()
 			var bodyJson map[string]interface{}
 			json.Unmarshal(body, &bodyJson)
 			nodeJson = append(nodeJson, map[string]string{"name": fmt.Sprint(thisNode["name"]), "ip": fmt.Sprint(thisNode["ip"]), "status": fmt.Sprint(bodyJson["status"]), "system": fmt.Sprint(bodyJson["system"])})
@@ -118,8 +121,8 @@ func updateNodeStatus(c *gin.Context) {
 				fmt.Println(err)
 				continue
 			}
-			defer resp.Body.Close()
-			body, _ := ioutil.ReadAll(resp.Body)
+			body, _ := io.ReadAll(resp.Body)
+			resp.Body.Close()
 			var bodyJson map[string]interface{}
 			json.Unmarshal(body, &bodyJson)
 			nodeJson = append(nodeJson, fmt.Sprint(bodyJson["status"]))
@@ -144,10 +147,12 @@ func setAllStatus(c *gin.Context) {
 				client := http.Client{
 					Timeout: 1 * time.Second,
 				}
-				_, err := client.PostForm("http://"+fmt.Sprint(nodeList[i].(map[string]interface{})["ip"])+":8081/api/setNodeStatus", params)
+				resp, err := client.PostForm("http://"+fmt.Sprint(nodeList[i].(map[string]interface{})["ip"])+":8081/api/setNodeStatus", params)
 				if err != nil {
 					fmt.Println("PostError", err)
+					continue
 				}
+				resp.Body.Close()
 			}
 		} else {
 			Zip("tls", "tls.zip")
@@ -156,14 +161,16 @@ func setAllStatus(c *gin.Context) {
 				client := http.Client{
 					Timeout: 3 * time.Second,
 				}
-				_, err := client.PostForm("http://"+fmt.Sprint(nodeList[i].(map[string]interface{})["ip"])+":8081/api/updateVhost", params)
+				resp, err := client.PostForm("http://"+fmt.Sprint(nodeList[i].(map[string]interface{})["ip"])+":8081/api/updateVhost", params)
 				if err != nil {
 					fmt.Println("PostError", err)
+					continue
 				}
+				resp.Body.Close()
 			}
 		}
 
-		c.String(200, `{"status":"`+status+`Ok"}`)
+		c.JSON(200, map[string]string{"status": status + "Ok"})
 	} else {
 		c.String(200, `{"status":"login"}`)
 	}
@@ -246,18 +253,23 @@ func addWebSite(c *gin.Context) {
 		if name != "" && host != "" && source_host != "" && source != "" && proto != "" {
 			var thisConfig map[string]interface{}
 			if pen != "" && key != "" {
+				safeHost, ok := safeBaseName(host)
+				if !ok {
+					c.JSON(200, map[string]string{"status": "no"})
+					return
+				}
 				thisConfig = map[string]interface{}{
 					"name":        name,
-					"host":        host,
+					"host":        safeHost,
 					"source_host": source_host,
 					"source":      source,
 					"proto":       proto,
 					"text":        text,
 					"tls":         true,
-					"pen":         "/node/tls/" + host + ".pen",
-					"key":         "/node/tls/" + host + ".key",
+					"pen":         "/node/tls/" + safeHost + ".pen",
+					"key":         "/node/tls/" + safeHost + ".key",
 				}
-				WriteTls(host, pen, key)
+				WriteTls(safeHost, pen, key)
 			} else {
 				thisConfig = map[string]interface{}{
 					"name":        name,

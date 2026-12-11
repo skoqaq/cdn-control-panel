@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"os"
 	"strings"
 
 	"github.com/gin-contrib/sessions"
@@ -23,7 +23,7 @@ func getInstall(c *gin.Context) {
 	token := c.Query("token")
 	if token == nodeConfig.Token {
 		c.Writer.Header().Set("Content-Type", "application/x-sh;charset=utf-8")
-		installFile, err := ioutil.ReadFile("static/install.sh")
+		installFile, err := os.ReadFile("static/install.sh")
 		if err != nil {
 			fmt.Println("Read Error", err)
 		}
@@ -38,7 +38,7 @@ func getConfig(c *gin.Context) {
 	token := c.Query("token")
 	if token == nodeConfig.Token {
 		c.Writer.Header().Set("Content-Type", "application/yaml;charset=utf-8")
-		installFile, err := ioutil.ReadFile("static/config.yaml")
+		installFile, err := os.ReadFile("static/config.yaml")
 		if err != nil {
 			fmt.Println("Read Error", err)
 		}
@@ -75,7 +75,7 @@ func getVhost(c *gin.Context) {
 	token := c.Query("token")
 	if token == nodeConfig.Token || session.Get("login") == "ok" {
 		var vhostList []vhostConfig
-		vhostJsonStr, err := ioutil.ReadFile("vhost.json")
+		vhostJsonStr, err := os.ReadFile("vhost.json")
 		if err != nil {
 			fmt.Println("Read Error", err)
 		}

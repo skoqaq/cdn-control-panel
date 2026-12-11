@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"os"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -21,7 +21,7 @@ var nodeConfig yamlConfig
 
 func init() {
 	// NodeConfig
-	yamlFile, err := ioutil.ReadFile("static/config.yaml")
+	yamlFile, err := os.ReadFile("static/config.yaml")
 	if err != nil {
 		fmt.Printf("yamlFile.Get err #%v ", err)
 	}
@@ -35,7 +35,7 @@ func init() {
 }
 
 func upAdminConfig() {
-	jsonFile, err := ioutil.ReadFile("config.json")
+	jsonFile, err := os.ReadFile("config.json")
 	if err != nil {
 		fmt.Printf("jsonFile.Get err #%v ", err)
 	}
@@ -46,7 +46,7 @@ func upAdminConfig() {
 }
 
 func upVhostConfig() {
-	jsonFile, err := ioutil.ReadFile("vhost.json")
+	jsonFile, err := os.ReadFile("vhost.json")
 	if err != nil {
 		fmt.Printf("jsonFile.Get err #%v ", err)
 	}
