@@ -30,4 +30,5 @@ jobs:
           git remote set-head origin -d || true
           git remote add gitlab "https://oauth2:${GITLAB_TOKEN}@gitlab.com/skoqaq/cdn-control-panel.git"
           git push --force --prune gitlab "refs/remotes/origin/*:refs/heads/*"
+          git tag -d main || true
           git push --force --tags gitlab
