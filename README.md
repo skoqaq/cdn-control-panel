@@ -1,39 +1,38 @@
 # CDN Control Panel
 
-**Official Website:** [https://cluckcdn.buzz](https://cluckcdn.buzz)<br>
-**Documentation (Traditional Chinese):** [https://cluckcdn.buzz/docs/](https://cluckcdn.buzz/docs/)
+- **Official website:** [cluckcdn.buzz](https://cluckcdn.buzz)
+- **Documentation (Traditional Chinese):** [cluckcdn.buzz/docs](https://cluckcdn.buzz/docs/)
+- **Language:** English | [简体中文](README_CN.md)
 
------
+> [!NOTE]
+> Deploy the control center on a separate server to ensure reliable communication with all CDN nodes. Ubuntu and Debian are recommended (CentOS also works). This project is still in testing, and feedback is welcome.
 
-> 简体中文 README: [README_CN.md](README_CN.md)
+## 1. Clone the repository
 
-> Please deploy the control centre on a separate server to ensure proper communication with all CDN nodes.
-
-> Recommended for Ubuntu/Debian servers (Centos is also available)
-
-> We are still in the testing stage and welcome your comments
-
-### 1. Clone
-
-> Please install Golang
+Install Go, then clone the repository:
 
 ```bash
-# Clone
 git clone https://github.com/skoqaq/cdn-control-panel.git
 cd cdn-control-panel
 ```
 
-### 2. Run!
+## 2. Run the panel
 
-#### Download
-Open Releases and download the binary executable file
+### Download a prebuilt binary
+
+Download the executable from the Releases page, then start it:
+
 ```bash
-wget xxxxx
+wget <release-binary-url>
 rm -rf *.go
-chmod 775 xxxx
-./xxxx
+chmod 775 <binary-name>
+./<binary-name>
 ```
-#### Build
+
+### Build from source
+
+Build the binary and optionally override environment variables before starting:
+
 ```bash
 go build .
 rm -rf *.go
@@ -44,20 +43,20 @@ export CDN_SESSION_SECRET="replace-with-random-secret"
 ./cdn-control-panel
 ```
 
-### 3. Change setting 
+## 3. Configure the panel
 
-#### Node communication: `/static/config.yaml`
+### Node communication (`/static/config.yaml`)
 
-You can modify "textToken" to communicate with other nodes, but please do not modify {ctrlServer} (This is an escape character)
+Change `textToken` to a shared token used for communication with other nodes. Do not modify `{ctrlServer}`, which is a placeholder.
 
 ```yaml
 control: {ctrlServer}
 token: textToken
 ```
 
-#### Admin / Node List: `/config.json`
+### Administrator and node list (`/config.json`)
 
-You can change your username and password and add more admins
+Update the administrator credentials and add additional administrators or CDN nodes:
 
 ```json
 {
@@ -74,9 +73,9 @@ You can change your username and password and add more admins
 }
 ```
 
-#### Vhost(WebSite): `vhost.json`
+### Virtual hosts (`vhost.json`)
 
-Manual modification of this configuration file is not recommended, you can change it on the web.
+Avoid editing this file manually. Manage virtual hosts in the web admin panel instead.
 
 ```json
 [
@@ -103,16 +102,18 @@ Manual modification of this configuration file is not recommended, you can chang
 ]
 ```
 
-### 4. Using the web-based admin panel
+## 4. Use the web-based admin panel
 
-> English is temporarily not supported
+> [!NOTE]
+> The web interface does not support English yet.
 
-![](https://ci.cncn3.cn/0cde5a1ad3cec0ad54ad9100fc22786b.png)
-![](https://ci.cncn3.cn/c2ab373ce3b7d57da3d8109d85460349.png)
+![Admin panel dashboard screenshot](https://ci.cncn3.cn/0cde5a1ad3cec0ad54ad9100fc22786b.png)
+![Admin panel configuration screenshot](https://ci.cncn3.cn/c2ab373ce3b7d57da3d8109d85460349.png)
 
-#### Error Page
-![](https://ci.cncn3.cn/9738cba86de009a32dba739516a453ad.png)
+### Error page
 
-## Special thanks
+![Custom error page screenshot](https://ci.cncn3.cn/9738cba86de009a32dba739516a453ad.png)
+
+## Acknowledgments
 
 Built with Go and Gin for lightweight multi-node CDN management.

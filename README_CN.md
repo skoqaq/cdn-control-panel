@@ -1,39 +1,38 @@
 # CDN Control Panel
 
-**官方网站:** [https://cluckcdn.buzz](https://cluckcdn.buzz)<br>
-**文档 (繁体中文):** [https://cluckcdn.buzz/docs/](https://cluckcdn.buzz/docs/)
+- **官方网站：** [cluckcdn.buzz](https://cluckcdn.buzz)
+- **文档（繁体中文）：** [cluckcdn.buzz/docs](https://cluckcdn.buzz/docs/)
+- **语言：** [English](README.md) | 简体中文
 
------
+> [!NOTE]
+> 将控制中心部署在独立服务器上，以确保与所有 CDN 节点正常通信。推荐使用 Ubuntu 或 Debian 服务器（CentOS 同样可用）。项目仍处于测试阶段，欢迎反馈问题。
 
-> English README: [README.md](README.md)
+## 1. 克隆仓库
 
-> 请将控制中心部署在单独的服务器上，以确保与所有 CDN 节点正确通信
-
-> 推荐用于 Ubuntu/Debian 服务器（Centos 也不是不行）
-
-> 我们仍处于测试阶段，欢迎您的意见 
-
-### 1. 编译
-
-> 请安装 Golang
+安装 Go 后克隆仓库：
 
 ```bash
-# Clone
 git clone https://github.com/skoqaq/cdn-control-panel.git
 cd cdn-control-panel
 ```
 
-### 2. 运行！
+## 2. 运行面板
 
-#### 下载
-打开 Releases 页，下载对应的二进制可执行文件
+### 下载预编译文件
+
+在 Releases 页面下载对应的二进制可执行文件后运行：
+
 ```bash
-wget xxxxx
+wget <release-binary-url>
 rm -rf *.go
-chmod 775 xxxx
-./xxxx
+chmod 775 <binary-name>
+./<binary-name>
 ```
-#### 编译
+
+### 从源码编译
+
+编译二进制文件，并按需通过环境变量覆盖监听地址与会话密钥：
+
 ```bash
 go build .
 rm -rf *.go
@@ -44,20 +43,20 @@ export CDN_SESSION_SECRET="replace-with-random-secret"
 ./cdn-control-panel
 ```
 
-### 3. 修改设置
+## 3. 修改配置
 
-#### 节点通讯: `/static/config.yaml`
+### 节点通信（`/static/config.yaml`）
 
-您可以修改 "textToken" 来与其他节点通信，但请不要修改 "{ctrlServer}" （这是一个转义符） 
+修改 `textToken` 作为节点间通信密钥。不要修改占位符 `{ctrlServer}`。
 
 ```yaml
 control: {ctrlServer}
 token: textToken
 ```
 
-#### 管理员 / 节点列表: `/config.json`
+### 管理员与节点列表（`/config.json`）
 
-您可以更改您的用户名和密码并添加更多管理员 
+修改管理员用户名和密码，并按需添加管理员或 CDN 节点：
 
 ```json
 {
@@ -74,9 +73,9 @@ token: textToken
 }
 ```
 
-#### Vhost(网站): `vhost.json`
+### 虚拟主机（`vhost.json`）
 
-不建议手动修改此配置文件，您可以在管理员面板上更改
+不建议手动修改此文件，请在 Web 管理面板中配置虚拟主机。
 
 ```json
 [
@@ -103,18 +102,18 @@ token: textToken
 ]
 ```
 
-### 4. 使用基于 Web 的管理面板 
+## 4. 使用 Web 管理面板
 
-> 暂时不支持英文
+> [!NOTE]
+> Web 界面暂不支持英文。
 
-![](https://ci.cncn3.cn/0cde5a1ad3cec0ad54ad9100fc22786b.png)
-![](https://ci.cncn3.cn/c2ab373ce3b7d57da3d8109d85460349.png)
+![管理面板仪表盘截图](https://ci.cncn3.cn/0cde5a1ad3cec0ad54ad9100fc22786b.png)
+![管理面板配置页面截图](https://ci.cncn3.cn/c2ab373ce3b7d57da3d8109d85460349.png)
 
-#### 错误页面
-![](https://ci.cncn3.cn/9738cba86de009a32dba739516a453ad.png)
+### 错误页面
 
------
+![自定义错误页面截图](https://ci.cncn3.cn/9738cba86de009a32dba739516a453ad.png)
 
-## 特别鸣谢
+## 致谢
 
-脑子抽了突然想自己写CDN的我自己
+基于 Go 与 Gin 构建的轻量级多节点 CDN 管理面板。
