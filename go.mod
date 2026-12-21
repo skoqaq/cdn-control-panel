@@ -3,7 +3,7 @@ module cluckcdn_control
 go 1.26.10
 
 require (
-	github.com/gin-contrib/sessions v1.1.4
+	github.com/gin-contrib/sessions v1.1.5
 	github.com/gin-gonic/gin v1.12.0
 	gopkg.in/yaml.v3 v3.0.1
 )
